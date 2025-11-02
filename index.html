@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Shop Management</title>
+    <script src="https://unpkg.com/chart.js@3.7.0/dist/chart.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Navigation -->
+        <nav class="bg-blue-600 text-white p-4">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-xl font-bold">Mobile Shop Manager</h1>
+                <div class="space-x-4">
+                    <button onclick="showSection('dashboard')" class="hover:text-gray-200">Dashboard</button>
+                    <button onclick="showSection('inventory')" class="hover:text-gray-200">Inventory</button>
+                    <button onclick="showSection('transactions')" class="hover:text-gray-200">Transactions</button>
+                    <button onclick="showSection('customers')" class="hover:text-gray-200">Customers</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container mx-auto p-4">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-lg mb-2">Total Stock Value</h3>
+                        <p class="text-2xl text-blue-600">₹<span id="totalStockValue">45,000</span></p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-lg mb-2">Today's Sales</h3>
+                        <p class="text-2xl text-green-600">₹<span id="todaySales">12,500</span></p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-lg mb-2">Low Stock Items</h3>
+                        <p class="text-2xl text-red-600"><span id="lowStockCount">5</span> items</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow mb-6">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Inventory Section -->
+            <div id="inventory" class="section hide">
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <div class="flex justify-between mb-4">
+                        <h2 class="text-xl font-bold">Inventory Management</h2>
+                        <button onclick="showAddItemForm()" class="bg-blue-600 text-white px-4 py-2 rounded">Add New Item</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="px-4 py-2">Item Name</th>
+                                    <th class="px-4 py-2">Category</th>
+                                    <th class="px-4 py-2">Stock</th>
+                                    <th class="px-4 py-2">Price</th>
+                                    <th class="px-4 py-2">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTable">
+                                <!-- JavaScript will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Section -->
+            <div id="transactions" class="section hide">
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <div class="flex justify-between mb-4">
+                        <h2 class="text-xl font-bold">Transactions</h2>
+                        <button onclick="showNewTransactionForm()" class="bg-green-600 text-white px-4 py-2 rounded">New Transaction</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="px-4 py-2">Date</th>
+                                    <th class="px-4 py-2">Customer</th>
+                                    <th class="px-4 py-2">Type</th>
+                                    <th class="px-4 py-2">Amount</th>
+                                    <th class="px-4 py-2">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTable">
+                                <!-- JavaScript will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div id="customers" class="section hide">
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <div class="flex justify-between mb-4">
+                        <h2 class="text-xl font-bold">Customer Management</h2>
+                        <button onclick="showAddCustomerForm()" class="bg-blue-600 text-white px-4 py-2 rounded">Add Customer</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="px-4 py-2">Name</th>
+                                    <th class="px-4 py-2">Phone</th>
+                                    <th class="px-4 py-2">Total Purchases</th>
+                                    <th class="px-4 py-2">Last Visit</th>
+                                    <th class="px-4 py-2">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTable">
+                                <!-- JavaScript will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const inventory = [
+            { id: 1, name: 'iPhone 12 Screen', category: 'Screens', stock: 15, price: 8500 },
+            { id: 2, name: 'Samsung Battery', category: 'Batteries', stock: 25, price: 1200 },
+            { id: 3, name: 'Charging Port', category: 'Parts', stock: 30, price: 500 }
+        ];
+
+        const transactions = [
+            { date: '2023-11-01', customer: 'John Doe', type: 'Sale', amount: 9000, status: 'Completed' },
+            { date: '2023-11-01', customer: 'Jane Smith', type: 'Repair', amount: 2500, status: 'Pending' }
+        ];
+
+        const customers = [
+            { name: 'John Doe', phone: '9876543210', purchases: 15000, lastVisit: '2023-11-01' },
+            { name: 'Jane Smith', phone: '9876543211', purchases: 8000, lastVisit: '2023-10-30' }
+        ];
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hide');
+            });
+            document.getElementById(sectionId).classList.remove('hide');
+        }
+
+        // Initialize Sales Chart
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Weekly Sales',
+                    data: [12000, 19000, 15000, 17000, 22000, 25000, 20000],
+                    borderColor: 'rgb(59, 130, 246)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Weekly Sales Analysis'
+                    }
+                }
+            }
+        });
+
+        // Populate Tables
+        function populateInventory() {
+            const table = document.getElementById('inventoryTable');
+            table.innerHTML = inventory.map(item => `
+                <tr>
+                    <td class="px-4 py-2">${item.name}</td>
+                    <td class="px-4 py-2">${item.category}</td>
+                    <td class="px-4 py-2">${item.stock}</td>
+                    <td class="px-4 py-2">₹${item.price}</td>
+                    <td class="px-4 py-2">
+                        <button class="text-blue-600 hover:text-blue-800 mr-2"><i class="bi bi-pencil"></i></button>
+                        <button class="text-red-600 hover:text-red-800"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateTransactions() {
+            const table = document.getElementById('transactionsTable');
+            table.innerHTML = transactions.map(trans => `
+                <tr>
+                    <td class="px-4 py-2">${trans.date}</td>
+                    <td class="px-4 py-2">${trans.customer}</td>
+                    <td class="px-4 py-2">${trans.type}</td>
+                    <td class="px-4 py-2">₹${trans.amount}</td>
+                    <td class="px-4 py-2">
+                        <span class="px-2 py-1 rounded ${trans.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${trans.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateCustomers() {
+            const table = document.getElementById('customersTable');
+            table.innerHTML = customers.map(customer => `
+                <tr>
+                    <td class="px-4 py-2">${customer.name}</td>
+                    <td class="px-4 py-2">${customer.phone}</td>
+                    <td class="px-4 py-2">₹${customer.purchases}</td>
+                    <td class="px-4 py-2">${customer.lastVisit}</td>
+                    <td class="px-4 py-2">
+                        <button class="text-blue-600 hover:text-blue-800 mr-2"><i class="bi bi-eye"></i></button>
+                        <button class="text-blue-600 hover:text-blue-800"><i class="bi bi-pencil"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('dashboard');
+            populateInventory();
+            populateTransactions();
+            populateCustomers();
+        });
+
+        // Form handling functions (to be implemented based on needs)
+        function showAddItemForm() {
+            alert('Add Item form to be implemented');
+        }
+
+        function showNewTransactionForm() {
+            alert('New Transaction form to be implemented');
+        }
+
+        function showAddCustomerForm() {
+            alert('Add Customer form to be implemented');
+        }
+    </script>
+<script>document.body.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); return }, { passive: false })</script>
+	</body>
+</html>
